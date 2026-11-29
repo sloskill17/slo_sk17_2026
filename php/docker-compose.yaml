@@ -5,11 +5,11 @@
 #
 services:
   webserver:
-    image: php:8.5.11-apache-trixie
+    image: php:8.5.13-apache-trixie
     container_name: webserver
     restart: unless-stopped
     ports:
-      - 80:80
+      - 8080:80
     environment:
       MYSQL_HOST: 'mariadb'
       MYSQL_USER: 'root'
