@@ -1,61 +1,60 @@
-# SloveniaSkills 2027 - panoga Web development
+# SloveniaSkills 2027 - Web development
 
-## Ubuntu okolje
+## Ubuntu environment
 
-### Vzpostavitev okolja
+### Environment setup
 
 ```bash
 git clone --recurse-submodules https://github.com/sloskill17/slo_sk17_2026.git
 cd slo_sk17_2026
 ./linux-setup.sh
-# Sledi navodilom
-# Interaktivno nastavi nastavitve podatkovne baze
-# Interaktvno nastavi nastavitve za phpMyAdmin
+# Follow the instructions
+# Use interactive prompt to setup the database
+# Use interactive prompt to setup phpMyAdmin
 ```
 
-### Podatkovna baza
+### Database
 
-Zaženi podatkovno bazo:
+Run the database by using following commands:
 
 ```bash
 sudo systemctl enable mariadb
 sudo systemctl start mariadb
 ```
 
-Podatkovna baza je dostopna na [http://localhost/phpmyadmin](http://localhost/phpmyadmin) pod pogojem, da je zagnan tud spletni strežnik Apache2.
+Database can be accessed [http://localhost/phpmyadmin](http://localhost/phpmyadmin) if apache2 is also running.
 
 ### NodeJS
 
-NodeJS aplikacija se nahaja znotraj repozitorija:
+NodeJS app is also inside the repostiory:
 
 ```bash
-cd slo_sk17_2024
-cd node
+cd slo_sk17_2026/node
 
 npm start
 ```
 
 ### PHP
 
-Zaženi spletni strežnik:
+Run Apache2 web server:
 
 ```bash
 sudo systemctl enable apache2
 sudo systemctl start apache2
 ```
+Webpage is accessible at [http://localhost](http://localhost). Webroot folder is `/var/www/html`.
 
-Vsebina je dostopna na [http://localhost](http://localhost). Webroot mapa je `/var/www/html`.
+## Docker envoironment
 
-## Docker okolje
-### Podatkovna baza
+### Database
 
-Podatkovno bazo MariaDB lahko zaženete z ukazom `sudo docker-compose -f mariadb.yaml up` (če se nahajate v korenski mapi repozitorija, v nasprotnem primeru popravite pot do *yaml* datoteke ali pa se premaknite z ukazom `cd` v ustrezno mapo). Po zagonu se lahko povežete s podatkovno bazo z orodjem MySQLWorkbench preko vrat 3306 ali pa preko brskalnika z orodjem phpMyAdmin, ki je na voljo na [http://localhost:3307](http://localhost:3307).
+Spin-up the database with `sudo docker compose -f mariadb.yaml up` (if you are in the root folder of the repo, else use *cd* or fix compose file path accordingly). You can connect to database using MySQLWorkbench or DbBeaver via port 3306 ali or via web browser using phpMyAdmin, which is accessible at [http://localhost:3307](http://localhost:3307).
 
 ### NodeJS
 
-Izvorno kodo urejajte znotraj mape `node/src`.
+Edit source code inside `node/src`.
 
-Zagon:
+Run web server:
 
 ```bash
 cd node
@@ -64,9 +63,9 @@ sudo docker-compose up
 
 ### PHP
 
-Izvorno kodo urejajte znotraj mape `php/webroot`.
+Edit source code inside `php/webroot`.
 
-Zagon:
+Run web server:
 
 ```bash
 cd node
