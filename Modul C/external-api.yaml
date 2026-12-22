@@ -1,0 +1,275 @@
+openapi: 3.0.0
+info:
+  title: External payment API
+  description: Payment APU
+  version: 0.0.1
+
+servers:
+  - url: https://placilko.si
+    description: Production server
+
+paths:
+  /card/validate:
+    post:
+      summary: Validate bank card number
+      description: Validate bank card number against database
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardValidation'
+      responses:
+        '200':
+          description: Card is valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardValidationResult'
+  /payment-request:
+    post:
+      summary: Create payment request
+      description: Secure endpoint for creating payment request for which client should preform payment
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Payment request information
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequestCreate'
+      responses:
+        '200':
+          description: Request created successfuly
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentRequestCreateResult'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /payment-request/{id}/cancel:
+    post:
+      summary: Cancel pending payment
+      description: Secure endpoint for canceling pending payment
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: number
+            example: 1
+      responses:
+        '200':
+          description: Payment canceled
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+  /payment-request/{id}/status:
+    get:
+      summary: Get payment request status
+      description: Secure endpoint for getting payment request status so we can process order acordingly
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: number
+            example: 1
+      responses:
+        '200':
+          description: Status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentRequestStatus'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+  /pay/{pref}:
+    get:
+      summary: Get payment information
+      description: Get information about the payment
+      parameters:
+        - in: path
+          name: pref
+          required: true
+          schema:
+            type: string
+            example: '01a252ac-ded2-7fff-bfff-ffffffffffff'
+      responses:
+        '200':
+          description: Payment info found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentInformation'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    post:
+      summary: Pay the payment request
+      description: Pay the payment request (with client provided bank card details)
+      parameters:
+        - in: path
+          name: pref
+          required: true
+          schema:
+            type: string
+            example: '01a252ac-ded2-7fff-bfff-ffffffffffff'
+      requestBody:
+        description: Payment request information
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentDto'
+      responses:
+        '200':
+          description: Payment processesed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    BadRequestError:
+      description: Bad client data
+    NotFoundError:
+      description: Not found
+    UnauthorizedError:
+      description: Access token is missing or invalid
+  schemas:
+    PaymentStatus:
+      type: string
+      enum:
+        - pending
+        - ok
+        - failed
+        - canceled
+    CardValidation:
+      type: object
+      required:
+        - iban
+      properties:
+        iban:
+          type: string
+    CardValidationResult:
+      type: object
+      properties:
+        result:
+          type: boolean
+    PaymentInformation:
+      type: object
+      required:
+        - status
+        - merchant
+        - currency
+        - value
+        - validUntil
+      properties:
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        merchant:
+          type: string
+          example: 'Podjetje d. o.o.'
+        currency:
+          type: string
+          example: 'EUR'
+        value:
+          type: number
+          example: 1.2
+          minimum: 0
+        validUntil:
+          type: string
+          description: 'Validity of payment request'
+          format: date-time
+    PaymentRequestCreate:
+      type: object
+      required:
+        - iban
+        - currency
+        - value
+      properties:
+        iban:
+          type: string
+          description: 'Destination IBAN account'
+        currency:
+          type: string
+          description: 'Currency'
+        value:
+          type: number
+          minimum: 0
+        validUntil:
+          type: string
+          description: 'Validity of payment request, by default 5 min'
+          format: date-time
+        ref:
+          type: string
+          description: 'External system reference'
+          nullable: true
+          default: null
+    PaymentRequestCreateResult:
+      type: object
+      required:
+        - id
+        - ref
+      properties:
+        id:
+          type: number
+          example: 5
+        pref:
+          type: string
+          description: 'Placilko reference payment number'
+          example: '01a252ac-ded2-7fff-bfff-ffffffffffff'
+    PaymentRequestStatus:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+    PaymentDto:
+      type: object
+      required:
+        - card
+        - holder
+        - validity
+        - cvv
+      properties:
+        card:
+          type: string
+          description: 'Bank card number'
+        holder:
+          type: string
+          description: 'Holder name'
+        validity:
+          type: string
+          description: 'Valid until'
+        cvv:
+          type: number
+          description: 'Card verification value'
+          minimum: 100
+          maximum: 999
+    ResultResponse:
+      type: object
+      required:
+        - result
+      properties:
+        result:
+          type: boolean
+          example: true
+          
